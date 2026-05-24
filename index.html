@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool TX V5 - AUTO DEEP CORE</title>
+    <!-- Tích hợp thư viện tạo MD5 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #05050a;
+            color: #00ffcc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: linear-gradient(145deg, #11111a, #1a1a2e);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #2a2a40;
+        }
+        h2 {
+            text-align: center;
+            color: #fff;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+        .highlight { color: #ff2a5f; }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #6c7a9c;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #3f3f5a;
+            border-radius: 6px;
+            background-color: #0a0a12;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: 'Consolas', monospace;
+            transition: 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #00ffcc;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+        .dice-row { display: flex; gap: 10px; }
+        .dice-row input { flex: 1; text-align: center; font-weight: bold; }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #00ffcc, #0088ff);
+            color: #05050a;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+        }
+        .action-btn { background: #1f2833; color: #66fcf1; font-size: 14px; padding: 10px; margin-top: 10px; border: 1px solid #45a29e; }
+        .action-btn:hover { background: #45a29e; color: #fff; }
+        
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #0a0a12;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #2a2a40;
+        }
+        .result-text {
+            font-size: 48px;
+            font-weight: 900;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+        .confidence-box {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 4px;
+            background: #11111a;
+            border: 1px dashed #3f3f5a;
+        }
+        .tai { color: #ff2a5f; text-shadow: 0 0 20px rgba(255,42,95,0.5); }
+        .xiu { color: #00ffcc; text-shadow: 0 0 20px rgba(0,255,204,0.5); }
+        .skip { color: #888; font-size: 32px; text-shadow: none; }
+        
+        .conf-high { color: #00ffcc; } 
+        .conf-med { color: #ffaa00; }  
+        .conf-low { color: #ff2a5f; }  
+
+        .md5-display {
+            font-size: 11px;
+            color: #ffaa00;
+            word-break: break-all;
+            margin-bottom: 10px;
+            background: #111;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .log-box {
+            font-size: 12px;
+            color: #5b6886;
+            margin-top: 15px;
+            text-align: left;
+            background: #05050a;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #00ffcc;
+            line-height: 1.6;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            margin-top: 20px;
+            background-color: #05050a;
+            color: #5b6886;
+            border: 1px solid #2a2a40;
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            border-radius: 5px;
+            resize: vertical;
+            outline: none;
+            box-sizing: border-box;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: scroll;
+        }
+        textarea:focus { border-color: #00ffcc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>V5 <span class="highlight">AUTO DEEP CORE</span></h2>
+    
+    <div class="form-group">
+        <label>Mã Phiên (Tự động tăng):</label>
+        <input type="number" id="sessionId" placeholder="Nhập mã phiên hiện tại..." autocomplete="off">
+    </div>
+
+    <div class="form-group">
+        <label>Kết quả 3 viên xúc xắc (1-6):</label>
+        <div class="dice-row">
+            <input type="number" id="d1" min="1" max="6" placeholder="V1">
+            <input type="number" id="d2" min="1" max="6" placeholder="V2">
+            <input type="number" id="d3" min="1" max="6" placeholder="V3">
+        </div>
+    </div>
+
+    <button onclick="processAutoLogic()">TẠO MD5 & PHÂN TÍCH</button>
+
+    <div class="result-box">
+        <div id="generatedMd5" class="md5-display">MD5: Đang chờ dữ liệu...</div>
+        <div id="confidenceDisplay" class="confidence-box">HỆ THỐNG SẴN SÀNG</div>
+        <div id="resultDisplay" class="result-text">-</div>
+        <div id="logDetails" class="log-box">Chờ nạp dữ liệu lõi...</div>
+    </div>
+
+    <textarea id="historyArea" readonly placeholder="Lịch sử chuỗi MD5 sẽ lưu ở đây..."></textarea>
+    <div class="dice-row">
+        <button class="action-btn" onclick="copyHistory()">📋 Copy Lịch Sử</button>
+        <button class="action-btn" onclick="clearHistory()" style="color: #ff2a5f; border-color: #ff2a5f;">🗑 Xóa Lịch Sử</button>
+    </div>
+</div>
+
+<script>
+    function processAutoLogic() {
+        // --- PHẦN 1: TẠO MD5 TỪ INPUT ---
+        const sessionInput = document.getElementById('sessionId');
+        const session = sessionInput.value.trim();
+        const d1Input = document.getElementById('d1');
+        const d2Input = document.getElementById('d2');
+        const d3Input = document.getElementById('d3');
+        
+        const d1 = d1Input.value;
+        const d2 = d2Input.value;
+        const d3 = d3Input.value;
+
+        if (!session || !d1 || !d2 || !d3) {
+            alert("Vui lòng nhập đủ Mã phiên và 3 viên xúc xắc!");
+            return;
+        }
+
+        if (d1 < 1 || d1 > 6 || d2 < 1 || d2 > 6 || d3 < 1 || d3 > 6) {
+            alert("Xúc xắc chỉ hợp lệ từ 1 đến 6!");
+            return;
+        }
+
+        const total = parseInt(d1) + parseInt(d2) + parseInt(d3);
+        const rawString = `${session}-${d1}-${d2}-${d3}-${total}`;
+        const md5Hash = CryptoJS.MD5(rawString).toString();
+
+        document.getElementById('generatedMd5').innerText = "MD5: " + md5Hash;
+
+        // --- PHẦN 2: CHẠY LOGIC DEEP CORE ---
+        let X = 0;
+        for (let i = 0; i < session.length; i++) {
+            X += parseInt(session[i]);
+        }
+
+        const midHex = md5Hash.substring(6, 8).toLowerCase();
+        const Y = parseInt(midHex, 16);
+
+        const tailHex = md5Hash.substring(md5Hash.length - 2).toLowerCase();
+        const Z = parseInt(tailHex, 16);
+
+        if (isNaN(Y) || isNaN(Z)) {
+            alert("Lỗi tạo MD5 hoặc băm dữ liệu!"); return;
+        }
+
+        const K = Math.abs((X * Y) - (Z * 3));
+        const TotalPower = (X * Y) + (Z * 3);
+
+        let R = TotalPower === 0 ? 0 : K / TotalPower;
+        let C = 60 + (R * 35); 
+        if (C > 99) C = 99; 
+
+        // Hiển thị UI
+        const resultDisplay = document.getElementById('resultDisplay');
+        const confidenceDisplay = document.getElementById('confidenceDisplay');
+        const logDetails = document.getElementById('logDetails');
+        
+        let prediction = "";
+        let resultClass = "";
+        let confClass = "";
+
+        if (C >= 75) confClass = "conf-high";
+        else if (C >= 65) confClass = "conf-med";
+        else confClass = "conf-low";
+
+        if (C < 65 || K === 0) {
+            prediction = "SKIP";
+            resultClass = "skip";
+            confidenceDisplay.innerHTML = `⚠️ NHIỄU SÓNG! TIN CẬY: ${C.toFixed(2)}%`;
+            confidenceDisplay.className = `confidence-box ${confClass}`;
+        } else {
+            if (K % 2 === 0) {
+                prediction = "XỈU";
+                resultClass = "xiu";
+            } else {
+                prediction = "TÀI";
+                resultClass = "tai";
+            }
+            confidenceDisplay.innerHTML = `⚡ TỈ LỆ THẮNG (WR): ${C.toFixed(2)}%`;
+            confidenceDisplay.className = `confidence-box ${confClass}`;
+        }
+
+        resultDisplay.innerHTML = prediction;
+        resultDisplay.className = `result-text ${resultClass}`;
+
+        logDetails.innerHTML = 
+            `<b>[HEX-CORE EXTRACTOR]</b><br>` +
+            `- Lõi Phiên (X) = Sum(${session}) = <b>${X}</b><br>` +
+            `- Lõi Thời Gian (Y) = Hex('${midHex}') = <b>${Y}</b><br>` +
+            `- Lõi Nhiễu (Z) = Hex('${tailHex}') = <b>${Z}</b><br>` +
+            `--------------------------<br>` +
+            `- Động Lượng (K) = |(${X} * ${Y}) - (${Z} * 3)| = <b>${K}</b><br>` +
+            `- Kết quả K = ${K % 2 === 0 ? 'CHẴN' : 'LẺ'}`;
+
+        // --- PHẦN 3: LƯU LỊCH SỬ & RESET Ô NHẬP LIỆU ---
+        const outputLine = `${md5Hash} | Phiên: ${session} | Xúc Xắc: ${d1}-${d2}-${d3} | Dự Đoán: ${prediction}`;
+        const historyArea = document.getElementById('historyArea');
+        
+        if (historyArea.value === "") {
+            historyArea.value = outputLine;
+        } else {
+            historyArea.value += "\n" + outputLine;
+        }
+        historyArea.scrollTop = historyArea.scrollHeight;
+
+        // Auto tăng phiên và reset xúc xắc
+        sessionInput.value = parseInt(session) + 1;
+        d1Input.value = "";
+        d2Input.value = "";
+        d3Input.value = "";
+        d1Input.focus();
+    }
+
+    function copyHistory() {
+        const historyText = document.getElementById('historyArea').value;
+        if (!historyText) {
+            alert("Chưa có danh sách nào để copy!");
+            return;
+        }
+        navigator.clipboard.writeText(historyText).then(() => {
+            alert("Đã Copy toàn bộ lịch sử!");
+        }).catch(err => {
+            alert("Lỗi copy: " + err);
+        });
+    }
+
+    function clearHistory() {
+        if(confirm("Bạn có chắc muốn xóa sạch lịch sử hiện tại không?")) {
+            document.getElementById('historyArea').value = "";
+        }
+    }
+</script>
+
+</body>
+</html>
